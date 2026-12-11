@@ -16,7 +16,7 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@<SKRÓT_Z_INSTRUKCJI>
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Uruchom backend (konfiguracja dev) i bazę
         run: docker compose up -d --build --wait backend
       - name: Testy
@@ -24,7 +24,6 @@ jobs:
       - name: Logi przy błędzie
         if: failure()
         run: docker compose logs
-
   build-and-push:
     needs: test
     runs-on: ubuntu-24.04
@@ -32,7 +31,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@<SKRÓT_Z_INSTRUKCJI>
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Nazwa obrazu (w nazwie obrazu tylko małe litery)
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/breach-checker-backend" >> "$GITHUB_ENV"
       - name: Logowanie do GHCR
@@ -41,7 +40,6 @@ jobs:
         run: docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" backend
       - name: Publikacja
         run: docker push --all-tags "$IMAGE"
-
   verify:
     needs: build-and-push
     runs-on: ubuntu-24.04
@@ -51,7 +49,7 @@ jobs:
     env:
       COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
-      - uses: actions/checkout@<SKRÓT_Z_INSTRUKCJI>
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Nazwa obrazu z tego commita
         run: echo "BACKEND_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/breach-checker-backend:$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Logowanie do GHCR
