@@ -1,8 +1,12 @@
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
 app = Flask(__name__)
+
+# Licznik prób; jedyna etykieta to wynik (true/false) - bez skrótu
+LOG_ATTEMPTS = Counter("log_attempts", "Liczba zarejestrowanych prób sprawdzenia", ["found"])
 
 
 @app.post("/log")
@@ -15,7 +19,14 @@ def log_attempt():
         "found": bool(data.get("found")),
     }
     print(f"log: {entry}", flush=True)
+    LOG_ATTEMPTS.labels(found="true" if entry["found"] else "false").inc()
     return jsonify({"status": "logged"}), 201
+
+
+@app.get("/metrics")
+def metrics():
+    # Format tekstowy, który odczytuje Prometheus
+    return Response(generate_latest(), content_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/health")
